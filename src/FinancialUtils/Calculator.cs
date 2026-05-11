@@ -112,4 +112,3 @@ public static class Calculator
         return Math.Round(npv, 2, MidpointRounding.AwayFromZero);
     }
 }
-// ejercicio
