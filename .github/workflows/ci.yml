@@ -68,6 +68,8 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     needs: build
+    outputs:
+      total-tests: ${{ steps.count-tests.outputs.total-tests }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -88,6 +90,13 @@ jobs:
             --collect:"XPlat Code Coverage" \
             --results-directory ./coverage \
             --logger "trx;LogFileName=test-results.trx"
+
+      - name: Contar pruebas ejecutadas
+        id: count-tests
+        if: always()
+        run: |
+          TOTAL=$(grep -oP 'total="\K[^"+' coverage/**/*.trx | head -1)
+          echo "total-tests=$TOTAL" >> $GITHUB_OUTPUT
 
       - name: Subir reporte de cobertura
         uses: actions/upload-artifact@v4
@@ -128,5 +137,7 @@ jobs:
           echo "| Format | ${{ needs.format.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Build | ${{ needs.build.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Test | ${{ needs.test.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Pruebas ejecutadas | ${{ needs.test.outputs.total-tests }} |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo ".NET version: \`${{ needs.format.outputs.dotnet-version }}\`" >> $GITHUB_STEP_SUMMARY

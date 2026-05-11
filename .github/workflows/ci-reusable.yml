@@ -1,0 +1,29 @@
+name: CI (Reusable)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  dotnet9:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      dotnet-version: '9.0.x'
+
+  dotnet8:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      dotnet-version: '8.0.x'
+      configuration: 'Debug'
+
+  summary:
+    runs-on: ubuntu-latest
+    needs: [dotnet9, dotnet8]
+    if: always()
+    steps:
+      - name: Resumen
+        run: |
+          echo "## Resultados" >> $GITHUB_STEP_SUMMARY
+          echo "| Versión | Resultado |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|-----------|" >> $GITHUB_STEP_SUMMARY
+          echo "| .NET 9 | ${{ needs.dotnet9.outputs.test-result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| .NET 8 | ${{ needs.dotnet8.outputs.test-result }} |" >> $GITHUB_STEP_SUMMARY
