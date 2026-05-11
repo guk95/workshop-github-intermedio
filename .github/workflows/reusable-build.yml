@@ -1,0 +1,42 @@
+name: Reusable Build & Test
+
+on:
+  workflow_call:
+    inputs:
+      dotnet-version:
+        description: 'Versión de .NET'
+        required: true
+        type: string
+      configuration:
+        description: 'Configuración de build'
+        required: false
+        type: string
+        default: 'Release'
+    outputs:
+      test-result:
+        description: 'Resultado de los tests'
+        value: ${{ jobs.build-and-test.outputs.test-result }}
+
+jobs:
+  build-and-test:
+    name: Build & Test (.NET ${{ inputs.dotnet-version }})
+    runs-on: ubuntu-latest
+    outputs:
+      test-result: ${{ steps.test.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration ${{ inputs.configuration }} --no-restore
+
+      - name: Test
+        id: test
+        run: dotnet test --configuration ${{ inputs.configuration }} --no-restore
