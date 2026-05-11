@@ -38,7 +38,7 @@ public static class Formatter
         if (decimalPlaces < 0)
             throw new ArgumentException("Los decimales no pueden ser negativos.", nameof(decimalPlaces));
 
-        return $"{(value * 100).ToString($"F{decimalPlaces}")}%";
+        return $"{(value * 100).ToString($"F{decimalPlaces}", CultureInfo.InvariantCulture)}%";
     }
 
     /// <summary>
